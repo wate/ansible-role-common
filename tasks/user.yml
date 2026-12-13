@@ -27,7 +27,10 @@
     label: "{{ item.name }}"
 - name: Filter removed users
   ansible.builtin.set_fact:
-    exists_users: "{{ common_users | selectattr('removed', 'undefined') | list }}"
+    ## removedは値で判定し、trueのユーザーだけを除く
+    exists_users: >-
+      {{ common_users | rejectattr('removed', 'defined') | list
+      + common_users | selectattr('removed', 'defined') | rejectattr('removed') | list }}
 - name: Set authorized keys
   ansible.posix.authorized_key:
     user: "{{ item.0.name }}"

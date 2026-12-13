@@ -3,8 +3,8 @@
   community.general.cronvar:
     user: "{{ item.user | default(omit) }}"
     name: "{{ item.name }}"
-    value: "{{ item.value if item.removed | default(false) else omit }}"
-    state: "{{ tem.removed | default(false) | ternary('absent', 'present') }}"
+    value: "{{ omit if item.removed | default(false) else item.value | default('') }}"
+    state: "{{ item.removed | default(false) | ternary('absent', 'present') }}"
   loop: "{{ common_cron_vars }}"
 - name: Manage cron jobs
   ansible.builtin.cron:
@@ -17,5 +17,5 @@
     weekday: "{{ item.weekday | string if item.weekday is defined else omit }}"
     disabled: "{{ item.disabled | default(false) }}"
     user: "{{ item.user | default('root') }}"
-    state: "{{ tem.removed | default(false) | ternary('absent', 'present') }}"
+    state: "{{ item.removed | default(false) | ternary('absent', 'present') }}"
   loop: "{{ common_cron_jobs }}"

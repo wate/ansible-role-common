@@ -8,6 +8,26 @@ common_files:
     mode: "0644"
   - dest: /usr/local/bin/remove_file
     removed: true
+  ## removed: falseは消さずに置く
+  - dest: /usr/local/bin/not_removed_file
+    src: files/test_script
+    mode: "0755"
+    removed: false
+
+## cronの変数とジョブ(removed: trueの項目は、converge.ymlで先に作っておく)
+common_cron_vars:
+  - name: MOLECULE_VAR
+    value: molecule_value
+  - name: MOLECULE_REMOVED_VAR
+    removed: true
+common_cron_jobs:
+  - name: molecule job
+    job: /bin/true
+    hour: 1
+    minute: 23
+  - name: molecule removed job
+    job: /bin/false
+    removed: true
 
 common_groups:
   - name: app

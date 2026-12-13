@@ -15,9 +15,23 @@
       when: ansible_facts.pkg_mgr == 'dnf'
       changed_when: false
   tasks:
+    ## removed: trueで消えることを確かめるため、先に作っておく(verify.ymlで確かめる)
+    - name: Create file to be removed
+      ansible.builtin.copy:
+        content: "molecule\n"
+        dest: /usr/local/bin/remove_file
+        mode: "0644"
+    - name: Create cron variable to be removed
+      community.general.cronvar:
+        name: MOLECULE_REMOVED_VAR
+        value: molecule_removed_value
+    - name: Create cron job to be removed
+      ansible.builtin.cron:
+        name: molecule removed job
+        job: /bin/false
     - name: Install Nginx
       ansible.builtin.apt:
         name: nginx
     - name: Include role
       ansible.builtin.include_role:
-        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"

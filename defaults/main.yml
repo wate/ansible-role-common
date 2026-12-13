@@ -293,7 +293,7 @@ common_files: []
 #   # checksum: 1234567890abcdefghijklmnopqrstuvwxyz
 # # 既存のファイルを削除
 # - dest: /usr/local/bin/batch-script
-#   ## ※この属性が指定されている場合は設定値の如何に関わらず、ファイルが存在する場合は削除する
+#   ## ※trueのとき、ファイルが存在する場合は削除する
 #   removed: true
 
 ## ---------
@@ -331,7 +331,7 @@ common_cron_jobs: []
 #   # user: root
 #   ## 定期実行設定は残したまま無効化するか否か
 #   # disabled: true
-#   ## 定期実行設定の存在の有無(これが指定された場合は値の如何に関わらず、設定が存在する場合は削除する)
+#   ## 定期実行設定の存在の有無(trueのとき、設定が存在する場合は削除する)
 #   # removed: true
 
 ## ---------

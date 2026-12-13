@@ -237,3 +237,34 @@
             that: ufw.status == 'active'
             fail_msg: "ufw firewall is not active"
             success_msg: "ufw firewall is active"
+    # removedのテスト(common_files・common_cron_vars・common_cron_jobs)
+    - name: Test removed
+      block:
+        - name: Check files by removed
+          ansible.builtin.stat:
+            path: "{{ item }}"
+          loop:
+            - /usr/local/bin/remove_file
+            - /usr/local/bin/not_removed_file
+          register: removed_files_result
+        - name: Assert files by removed
+          ansible.builtin.assert:
+            that:
+              - not removed_files_result.results[0].stat.exists
+              - removed_files_result.results[1].stat.exists
+            fail_msg: "Files are not handled by the value of removed"
+            success_msg: "Files are handled by the value of removed"
+        - name: Gather root crontab
+          ansible.builtin.command:
+            cmd: crontab -l -u root
+          changed_when: false
+          register: root_crontab_result
+        - name: Assert cron variables and jobs by removed
+          ansible.builtin.assert:
+            that:
+              - root_crontab_result.stdout is search('^MOLECULE_VAR=.?molecule_value', multiline=true)
+              - root_crontab_result.stdout is not search('MOLECULE_REMOVED_VAR')
+              - root_crontab_result.stdout is search('#Ansible. molecule job')
+              - root_crontab_result.stdout is not search('molecule removed job')
+            fail_msg: "Cron variables and jobs are not handled by removed"
+            success_msg: "Cron variables and jobs are handled by removed"
